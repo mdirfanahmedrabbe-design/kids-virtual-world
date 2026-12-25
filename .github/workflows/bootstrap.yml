@@ -1,0 +1,41 @@
+name: Source bootstrap
+
+on:
+  push:
+    paths:
+      - .bootstrap/ready
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack source parts
+        run: |
+          set -e
+          cat .bootstrap/part_* | base64 -d > /tmp/source.tar.gz
+          tar -xzf /tmp/source.tar.gz -C .
+          ls -l README.md app/src/main/java/com/irfan/kidsvirtualworld/engine/ScenePainter.kt
+
+      - name: Commit unpacked source
+        run: |
+          set -e
+          git config user.name "Md Irfan Ahmed Rabbe"
+          git config user.email "mdirfanahmedrabbe-design@users.noreply.github.com"
+          git add -A
+          git commit -m "Add cartoon scene engine, movie recorder, Downloads export, UI screens and README" -m "ScenePainter draws every place, character and emotion by code and is shared by the live player and the movie recorder. MovieRecorder renders 720x1280 H.264+AAC MP4s, DownloadsExporter copies them to Downloads/KidsVirtualWorld, and the Compose screens (home, world, videos, characters, settings, player) finish the app." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git rm -r -q .bootstrap
+          git commit -m "Remove temporary source upload parts"
+          git push
+
+      - name: Trigger Android CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run android.yml --ref main
