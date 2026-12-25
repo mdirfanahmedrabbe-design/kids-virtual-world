@@ -3,7 +3,7 @@ name: Source bootstrap
 on:
   push:
     paths:
-      - .bootstrap/ready
+      - .bootstrap/ready2
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
       - name: Unpack source parts
         run: |
           set -e
-          cat .bootstrap/part_* | base64 -d > /tmp/source.tar.gz
+          { cat .bootstrap/part_00 .bootstrap/part_01 .bootstrap/part_02 .bootstrap/part_03 .bootstrap/part_04 .bootstrap/part_05 .bootstrap/part_06; printf 'A='; } | base64 -d > /tmp/source.tar.gz
           tar -xzf /tmp/source.tar.gz -C .
           ls -l README.md app/src/main/java/com/irfan/kidsvirtualworld/engine/ScenePainter.kt
 
